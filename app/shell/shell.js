@@ -56,6 +56,7 @@
     const kits = registry.list().map(kit => ({
       name: kit.id === 'policy_tree' ? 'PolicyTree' : kit.name,
       href: registry.route(kit.id),
+      icon: kit.icon,
     }));
     dashboard.render({ writer: core.writerStatus(), kits });
   }

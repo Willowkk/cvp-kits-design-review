@@ -54,11 +54,24 @@
       const key = JSON.stringify(kits);
       if (displayedKits === key) return;
       displayedKits = key;
-      const links = kits.map(({ name, href }) => {
+      const links = kits.map(({ name, href, icon }) => {
         const link = document.createElement('a');
         link.className = 'cvpd-kit';
         link.href = href;
-        link.textContent = name;
+        const symbol = document.createElement(icon ? 'img' : 'span');
+        symbol.className = 'cvpd-kit-icon';
+        if (icon) {
+          symbol.src = icon;
+          symbol.alt = '';
+          symbol.width = 80;
+          symbol.height = 80;
+        } else {
+          symbol.textContent = name[0];
+          symbol.setAttribute('aria-hidden', 'true');
+        }
+        const label = document.createElement('span');
+        label.textContent = name;
+        link.append(symbol, label);
         return link;
       });
       field.kits.replaceChildren(...links);

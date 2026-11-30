@@ -24,30 +24,47 @@
 }
 
 .cvp-dashboard .cvpd-grid {
-  display: grid;
-  gap: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
 }
 
 .cvp-dashboard .cvpd-kit {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 88px;
   min-height: 44px;
-  padding: 20px;
-  border: 1px solid var(--line);
-  border-radius: 21px;
-  background: var(--paper);
+  padding: 4px;
+  border-radius: 18px;
   color: var(--ink);
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -.025em;
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.3;
+  text-align: center;
   overflow-wrap: anywhere;
   text-decoration: none;
-  transition: border-color .18s, background .18s;
 }
 
-.cvp-dashboard .cvpd-kit:hover {
-  border-color: #a6c8ec;
-  background: #fdfdff;
+.cvp-dashboard .cvpd-kit-icon {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  border-radius: 22%;
+  object-fit: cover;
+  transition: filter .18s;
+}
+
+.cvp-dashboard span.cvpd-kit-icon {
+  background: var(--cvpd-blue-tint);
+  color: var(--blue);
+  font-size: 26px;
+}
+
+.cvp-dashboard .cvpd-kit:hover .cvpd-kit-icon {
+  filter: brightness(1.08);
 }
 
 .cvp-dashboard :is(a, button, h1):focus-visible {
@@ -155,7 +172,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cvp-dashboard .cvpd-kit {
+  .cvp-dashboard .cvpd-kit-icon {
     transition: none;
   }
 }
