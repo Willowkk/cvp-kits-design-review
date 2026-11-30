@@ -6,11 +6,6 @@
     confirmed: '已确认',
     none: '无需确认',
   };
-  const writerLabels = {
-    loading: '正在检查写锁',
-    primary: 'Primary Writer',
-    readonly: 'Read-Only',
-  };
 
   function formatStorage(bytes) {
     if (bytes == null) return '—';
@@ -19,36 +14,13 @@
     return (bytes / (1024 * 1024)).toFixed(2) + ' MiB';
   }
 
-  function create(root, { onExport, onImportFile, onConfirmImport, onCancelImport, onRetryWriter }) {
+  function create(root, { onExport, onImportFile, onConfirmImport, onCancelImport }) {
     root.classList.add('cvp-dashboard');
     root.innerHTML = `
       <div class="cvpd-console">
-        <header class="cvpd-status" aria-label="系统状态">
-          <span class="cvpd-system-label">系统状态</span>
-          <ul class="cvpd-status-list">
-            <li><span class="cvpd-status-label">基准时区</span><span class="cvpd-mono">Asia/Shanghai</span></li>
-            <li data-cvp="writer">
-              <span class="cvpd-writer-icon" aria-hidden="true" data-cvp="writerIcon"></span>
-              <span data-cvp="writerText">正在检查写锁</span>
-              <button class="cvpd-retry" type="button" data-cvp="retryWriter" hidden>重试写锁</button>
-            </li>
-            <li data-cvp="radar"><span class="cvpd-indicator" aria-hidden="true"></span><span>昨夜维护</span><strong data-cvp="radarText">读取中</strong></li>
-          </ul>
-        </header>
-
-        <div class="cvpd-title">
+        <header class="cvpd-title">
           <h1 tabindex="-1">CVP Kits</h1>
-          <p>控制中心</p>
-        </div>
-
-        <section class="cvpd-section" aria-labelledby="cvpd-pillars-heading">
-          <div class="cvpd-section-heading"><h2 id="cvpd-pillars-heading">CVP 三维</h2><span>活跃规则</span></div>
-          <dl class="cvpd-pillars">
-            <div class="cvpd-pillar"><dt>Capability<span>能力</span></dt><dd data-cvp="ability">—</dd></div>
-            <div class="cvpd-pillar"><dt>Vitality<span>体力</span></dt><dd data-cvp="vitality">—</dd></div>
-            <div class="cvpd-pillar"><dt>Presence<span>魅力</span></dt><dd data-cvp="presence">—</dd></div>
-          </dl>
-        </section>
+        </header>
 
         <section class="cvpd-section" aria-labelledby="cvpd-kits-heading">
           <div class="cvpd-section-heading"><h2 id="cvpd-kits-heading">Kits</h2></div>
@@ -177,18 +149,11 @@
 
     function render({ summary, writer, storageBytes, kits = [] }) {
       const nightly = summary?.nightlyStatus || (summary?.needsNightlyConfirm ? 'pending' : 'none');
-      field.writer.dataset.tone = writer === 'primary' ? 'good' : 'normal';
-      field.writerIcon.dataset.writer = writer;
-      field.writerText.textContent = writerLabels[writer] || writerLabels.loading;
-      field.retryWriter.hidden = writer !== 'readonly' || !onRetryWriter;
-      field.radar.dataset.tone = summary && nightly === 'pending' ? 'warning' : 'normal';
-      field.radarText.textContent = summary ? nightlyLabels[nightly] : '读取中';
       field.nightly.textContent = summary ? nightlyLabels[nightly] : '—';
       field.nightly.dataset.tone = summary && nightly === 'pending' ? 'warning' : 'normal';
       field.allowance.textContent = summary ? summary.dailyAllowanceLeft + ' / 1' : '—';
       field.nodes.textContent = summary?.activeNodesCount ?? '—';
       field.round.textContent = summary ? summary.maxMaintainedRound + ' 天' : '—';
-      for (const pillar of ['ability', 'vitality', 'presence']) field[pillar].textContent = summary?.pillars?.[pillar] ?? '—';
       field.storage.textContent = formatStorage(storageBytes);
       field.storage.title = storageBytes == null ? '' : storageBytes + ' B';
       field.export.disabled = writer === 'loading' || !summary;
@@ -218,7 +183,6 @@
     }
 
     field.export.addEventListener('click', onExport);
-    if (onRetryWriter) field.retryWriter.addEventListener('click', onRetryWriter);
     field.import.addEventListener('click', () => field.file.click());
     field.file.addEventListener('change', () => {
       const file = field.file.files[0];

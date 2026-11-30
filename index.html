@@ -45,7 +45,7 @@
 </style>
 <header>
   <div class="tools">
-    <div class="title"><h1>CVP Kits · 界面评审</h1><p>当前发布版 · 示例数据</p></div>
+    <div class="title"><h1>CVP Kits · 界面评审</h1><p>评审预览 · 示例数据</p></div>
     <div class="buttons" role="group" aria-label="评审视图">
       <button type="button" data-view="hub" aria-pressed="true">Hub</button>
       <button type="button" data-view="kit" aria-pressed="false">国策树</button>
@@ -62,9 +62,7 @@
       <label for="area">界面区域</label>
       <select id="area">
         <option value="整体布局">整体布局</option>
-        <option value="顶部状态栏" data-selector=".cvpd-status">Hub · 顶部状态栏</option>
-        <option value="标题区" data-selector=".cvpd-title">Hub · 标题区</option>
-        <option value="CVP 三维" data-selector=".cvpd-pillars">Hub · CVP 三维</option>
+        <option value="CVP Kits 标题" data-selector=".cvpd-title">Hub · CVP Kits 标题</option>
         <option value="Kits 卡片区" data-selector=".cvpd-grid">Hub · Kits 卡片区</option>
         <option value="系统托盘" data-selector=".cvpd-tray">Hub · 系统托盘</option>
         <option value="国策树工作区" data-view="kit">国策树工作区</option>
@@ -78,7 +76,7 @@
   </details>
 </header>
 <main data-size="desktop">
-  <iframe title="当前 CVP Kits 界面" src="preview.html#/" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals"></iframe>
+  <iframe title="当前 CVP Kits 界面" src="preview.html?v=2#/" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals"></iframe>
   <section class="icon" hidden>
     <h2>当前 iPhone 主屏幕图标</h2>
     <img src="apple-touch-icon.png" alt="当前使用的国策树图标" width="96" height="96">
@@ -91,6 +89,7 @@
   const area = document.querySelector('#area');
   const note = document.querySelector('#note');
   const status = document.querySelector('.status');
+  const filePreview = location.protocol === 'file:';
   const views = { hub: 'Hub', kit: '国策树', icon: '应用图标' };
   let current = 'hub';
   let marked;
@@ -103,7 +102,9 @@
       button.setAttribute('aria-pressed', String(button.dataset.view === view));
     });
     if (!frame.hidden && route) {
-      frame.contentWindow.location.hash = view === 'kit' ? '#/kit/policy-tree' : '#/';
+      const hash = view === 'kit' ? '#/kit/policy-tree' : '#/';
+      if (filePreview) frame.src = new URL(hash, frame.src).href;
+      else frame.contentWindow.location.hash = hash;
     }
   }
 
@@ -121,7 +122,7 @@
 
   function mark(selector) {
     if (marked) { marked.style.outline = ''; marked.style.outlineOffset = ''; }
-    marked = selector ? frame.contentDocument.querySelector(selector) : null;
+    marked = selector ? frame.contentDocument?.querySelector(selector) : null;
     if (marked) {
       marked.style.outline = '2px solid #1760b7';
       marked.style.outlineOffset = '4px';
@@ -136,6 +137,7 @@
   });
 
   frame.addEventListener('load', () => {
+    if (filePreview) return;
     function sync() {
       if (current !== 'icon') setView(frame.contentWindow.location.hash.includes('/kit/') ? 'kit' : 'hub', false);
     }

@@ -131,7 +131,6 @@
     onImportFile: inspectFile,
     onConfirmImport: confirmImport,
     onCancelImport() { cancelImport(); dashboard.showMessage(''); },
-    onRetryWriter() { core.retryStorage(); },
   });
 
   const kitContext = Object.freeze({
