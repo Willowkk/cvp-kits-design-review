@@ -2,6 +2,7 @@
   --cvpd-warning: #975700;
   --cvpd-good: #24734d;
   --cvpd-blue-tint: #edf5ff;
+  --cvpd-gutter: 32px;
   min-height: 100vh;
   min-height: 100dvh;
   background: var(--bg);
@@ -10,8 +11,8 @@
 .cvp-dashboard .cvpd-console {
   max-width: 940px;
   margin-inline: auto;
-  padding: max(30px, env(safe-area-inset-top)) max(32px, env(safe-area-inset-right))
-    calc(30px + env(safe-area-inset-bottom)) max(32px, env(safe-area-inset-left));
+  padding: max(30px, env(safe-area-inset-top)) max(var(--cvpd-gutter), env(safe-area-inset-right))
+    calc(78px + env(safe-area-inset-bottom)) max(var(--cvpd-gutter), env(safe-area-inset-left));
 }
 
 .cvp-dashboard .cvpd-title {
@@ -55,7 +56,14 @@
 }
 
 .cvp-dashboard .cvpd-tray {
-  margin-top: 12px;
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  max-width: 940px;
+  margin-inline: auto;
+  padding: 7px max(var(--cvpd-gutter), env(safe-area-inset-right))
+    calc(7px + env(safe-area-inset-bottom)) max(var(--cvpd-gutter), env(safe-area-inset-left));
+  background: var(--bg);
 }
 
 .cvp-dashboard .cvpd-actions {
@@ -82,8 +90,8 @@
 }
 
 .cvp-dashboard .cvpd-message {
-  margin-top: 8px;
-  padding: 9px 13px 0;
+  margin-bottom: 4px;
+  padding: 6px 13px 0;
   border-top: 1px solid var(--line);
   font-size: 13px;
   line-height: 1.65;
@@ -127,9 +135,12 @@
 }
 
 @media (max-width: 700px) {
+  .cvp-dashboard {
+    --cvpd-gutter: 20px;
+  }
+
   .cvp-dashboard .cvpd-console {
-    padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
-      calc(20px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    padding-top: max(20px, env(safe-area-inset-top));
   }
 
   .cvp-dashboard .cvpd-title {
