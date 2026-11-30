@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>CVP Kits · 界面评审</title>
+<style>
+  :root { font-family: system-ui, sans-serif; color: #22242a; background: #e9ebef; }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  button, select, textarea { font: inherit; }
+  button { cursor: pointer; }
+  header { background: #fff; border-bottom: 1px solid #d5d9e0; }
+  .tools { max-width: 1320px; margin: auto; padding: 14px 16px; display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
+  .title { margin-right: auto; }
+  h1 { font-size: 17px; margin: 0; }
+  .title p { color: #525866; margin: 5px 0 0; font-size: 13px; }
+  .buttons { display: flex; gap: 4px; flex-wrap: wrap; }
+  .buttons button, .copy { padding: 0 12px; min-height: 44px; border: 1px solid transparent; border-radius: 9px; background: #f3f4f6; color: inherit; }
+  .buttons button[aria-pressed="true"], .copy { color: #fff; background: #1760b7; }
+  button:focus-visible, summary:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #1760b7; outline-offset: 3px; }
+  .notes { max-width: 1320px; margin: auto; padding: 0 16px; }
+  .notes summary { width: fit-content; min-height: 44px; display: flex; align-items: center; cursor: pointer; color: #175798; }
+  .notes summary::before { content: '▸'; margin-right: 8px; }
+  .notes[open] summary::before { content: '▾'; }
+  .notes form { display: grid; gap: 10px; max-width: 640px; padding-bottom: 16px; }
+  select, textarea { padding: 10px; border: 1px solid #c6cdd6; border-radius: 8px; background: #fff; color: inherit; width: 100%; }
+  textarea { min-height: 88px; resize: vertical; }
+  .copy { justify-self: start; }
+  .status { color: #525866; margin: 0; font-size: 14px; }
+  main { max-width: 1320px; margin: auto; padding: 16px; }
+  iframe { display: block; margin: auto; border: 0; width: 100%; min-height: 500px; height: 82dvh; background: #f5f5f7; }
+  main[data-size="phone"] iframe { max-width: 390px; height: 844px; }
+  .icon { margin: 16px auto; padding: clamp(24px, 5vw, 46px); max-width: 530px; border-radius: 18px; background: white; }
+  .icon h2 { margin: 0 0 14px; font-size: 22px; }
+  .icon img { width: 96px; height: 96px; border-radius: 22px; margin-top: 12px; }
+  .icon p { line-height: 1.65; }
+  [hidden] { display: none !important; }
+  @media (max-width: 660px) {
+    main { padding: 0; }
+    .tools { column-gap: 12px; }
+    .title { flex-basis: 100%; }
+    .icon { margin: 12px; }
+  }
+</style>
+<header>
+  <div class="tools">
+    <div class="title"><h1>CVP Kits · 界面评审</h1><p>当前发布版 · 示例数据</p></div>
+    <div class="buttons" role="group" aria-label="评审视图">
+      <button type="button" data-view="hub" aria-pressed="true">Hub</button>
+      <button type="button" data-view="kit" aria-pressed="false">国策树</button>
+      <button type="button" data-view="icon" aria-pressed="false">应用图标</button>
+    </div>
+    <div class="buttons" role="group" aria-label="预览宽度">
+      <button type="button" data-size="desktop" aria-pressed="true">宽屏</button>
+      <button type="button" data-size="phone" aria-pressed="false">iPhone 宽度</button>
+    </div>
+  </div>
+  <details class="notes">
+    <summary>标注要改的地方</summary>
+    <form>
+      <label for="area">界面区域</label>
+      <select id="area">
+        <option value="整体布局">整体布局</option>
+        <option value="顶部状态栏" data-selector=".cvpd-status">Hub · 顶部状态栏</option>
+        <option value="标题区" data-selector=".cvpd-title">Hub · 标题区</option>
+        <option value="CVP 三维" data-selector=".cvpd-pillars">Hub · CVP 三维</option>
+        <option value="Kits 卡片区" data-selector=".cvpd-grid">Hub · Kits 卡片区</option>
+        <option value="系统托盘" data-selector=".cvpd-tray">Hub · 系统托盘</option>
+        <option value="国策树工作区" data-view="kit">国策树工作区</option>
+        <option value="应用图标" data-view="icon">应用图标</option>
+      </select>
+      <label for="note">你想怎么改</label>
+      <textarea id="note" required placeholder="例如：把「昨夜维护」放到首页第一块，先显示是否需要我操作。"></textarea>
+      <button class="copy" type="submit">复制到聊天</button>
+      <p class="status" role="status"></p>
+    </form>
+  </details>
+</header>
+<main data-size="desktop">
+  <iframe title="当前 CVP Kits 界面" src="preview.html#/" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals"></iframe>
+  <section class="icon" hidden>
+    <h2>当前 iPhone 主屏幕图标</h2>
+    <img src="apple-touch-icon.png" alt="当前使用的国策树图标" width="96" height="96">
+    <p>这是原来的国策树标志。可以在上面的标注里指定 Kit 套件图标的形状、颜色和视觉重点。</p>
+  </section>
+</main>
+<script>
+  const frame = document.querySelector('iframe');
+  const icon = document.querySelector('.icon');
+  const area = document.querySelector('#area');
+  const note = document.querySelector('#note');
+  const status = document.querySelector('.status');
+  const views = { hub: 'Hub', kit: '国策树', icon: '应用图标' };
+  let current = 'hub';
+  let marked;
+
+  function setView(view, route = true) {
+    current = view;
+    frame.hidden = view === 'icon';
+    icon.hidden = !frame.hidden;
+    document.querySelectorAll('.tools [data-view]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.view === view));
+    });
+    if (!frame.hidden && route) {
+      frame.contentWindow.location.hash = view === 'kit' ? '#/kit/policy-tree' : '#/';
+    }
+  }
+
+  document.querySelector('.tools').addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.dataset.view) setView(button.dataset.view);
+    if (button.dataset.size) {
+      document.querySelector('main').dataset.size = button.dataset.size;
+      document.querySelectorAll('button[data-size]').forEach(item => {
+        item.setAttribute('aria-pressed', String(item === button));
+      });
+    }
+  });
+
+  function mark(selector) {
+    if (marked) { marked.style.outline = ''; marked.style.outlineOffset = ''; }
+    marked = selector ? frame.contentDocument.querySelector(selector) : null;
+    if (marked) {
+      marked.style.outline = '2px solid #1760b7';
+      marked.style.outlineOffset = '4px';
+      marked.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  area.addEventListener('change', () => {
+    const option = area.selectedOptions[0];
+    setView(option.dataset.view || (option.dataset.selector ? 'hub' : current));
+    window.setTimeout(() => mark(option.dataset.selector), 100);
+  });
+
+  frame.addEventListener('load', () => {
+    function sync() {
+      if (current !== 'icon') setView(frame.contentWindow.location.hash.includes('/kit/') ? 'kit' : 'hub', false);
+    }
+    frame.contentWindow.addEventListener('hashchange', sync);
+    sync();
+  });
+
+  document.querySelector('form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const value = note.value.trim();
+    if (!value) return;
+    const message = `CVP Kits · ${views[current]} · ${area.value}\n${value}`;
+    try {
+      await navigator.clipboard.writeText(message);
+      status.textContent = '已复制。粘贴到这条聊天即可。';
+    } catch (_) {
+      note.focus();
+      note.select();
+      status.textContent = '请手动复制已选中的文字。';
+    }
+  });
+</script>
+</html>
