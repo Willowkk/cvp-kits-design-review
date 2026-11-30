@@ -1,19 +1,6 @@
 (function () {
   'use strict';
 
-  const nightlyLabels = {
-    pending: '待确认',
-    confirmed: '已确认',
-    none: '无需确认',
-  };
-
-  function formatStorage(bytes) {
-    if (bytes == null) return '—';
-    if (bytes < 1024) return bytes + ' B';
-    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KiB';
-    return (bytes / (1024 * 1024)).toFixed(2) + ' MiB';
-  }
-
   function create(root, { onExport, onImportFile, onConfirmImport, onCancelImport }) {
     root.classList.add('cvp-dashboard');
     root.innerHTML = `
@@ -22,40 +9,9 @@
           <h1 tabindex="-1">CVP Kits</h1>
         </header>
 
-        <section class="cvpd-section" aria-labelledby="cvpd-kits-heading">
-          <div class="cvpd-section-heading"><h2 id="cvpd-kits-heading">Kits</h2></div>
-          <div class="cvpd-grid">
-            <a class="cvpd-kit" href="#/kit/policy-tree" aria-labelledby="cvpd-kit-name cvpd-kit-enter">
-              <div class="cvpd-kit-heading">
-                <span class="cvpd-kit-icon" aria-hidden="true"><i></i><i></i><i></i></span>
-                <div><h3 id="cvpd-kit-name">Policy Tree</h3><span class="cvpd-kit-label">国策树</span></div>
-                <span class="cvpd-version cvpd-mono" data-cvp="version">v0.5</span>
-              </div>
-              <dl class="cvpd-metrics">
-                <div><dt>昨夜维护</dt><dd data-cvp="nightly">—</dd></div>
-                <div><dt>今日点亮剩余</dt><dd class="cvpd-mono" data-cvp="allowance">—</dd></div>
-                <div><dt>生效节点</dt><dd class="cvpd-mono" data-cvp="nodes">—</dd></div>
-                <div><dt>最长轮次</dt><dd class="cvpd-mono" data-cvp="round">—</dd></div>
-              </dl>
-              <div class="cvpd-seats">
-                <div class="cvpd-seat-heading"><strong>神圣座位</strong><span data-cvp="seatSummary">—</span></div>
-                <ul class="cvpd-seat-list" data-cvp="seats" hidden></ul>
-              </div>
-              <span class="cvpd-enter" id="cvpd-kit-enter">进入策略树 <span aria-hidden="true">↗</span></span>
-            </a>
-            <div class="cvpd-extension">
-              <div data-cvp="additionalKits" class="cvpd-additional-kits" hidden></div>
-              <div class="cvpd-standby"><span class="cvpd-plus" aria-hidden="true">+</span><div><h3>Standby Slot</h3><p>扩展待接入</p></div></div>
-              <div class="cvpd-standby"><span class="cvpd-plus" aria-hidden="true">+</span><div><h3>Standby Slot</h3><p>扩展待接入</p></div></div>
-            </div>
-          </div>
-        </section>
+        <nav class="cvpd-grid" aria-label="套件" data-cvp="kits"></nav>
 
-        <footer class="cvpd-tray" aria-labelledby="cvpd-tray-heading">
-          <div class="cvpd-tray-heading">
-            <h2 id="cvpd-tray-heading">系统托盘</h2>
-            <p>本机数据占用 <strong class="cvpd-mono" data-cvp="storage">—</strong></p>
-          </div>
+        <footer class="cvpd-tray" aria-label="备份">
           <div class="cvpd-actions">
             <button type="button" data-cvp="export" disabled>导出全局 JSON</button>
             <button type="button" data-cvp="import" disabled>导入备份</button>
@@ -78,7 +34,7 @@
       </div>`;
 
     const field = Object.fromEntries([...root.querySelectorAll('[data-cvp]')].map(node => [node.dataset.cvp, node]));
-    let displayedKits, displayedSeats;
+    let displayedKits;
 
     function showMessage(message, { error = false } = {}) {
       if (error && field.review.open) {
@@ -91,75 +47,21 @@
       field.message.hidden = !message;
     }
 
-    function renderSeats(seats) {
-      if (!seats) return;
-      field.seatSummary.textContent = seats.total ? `${seats.total} 席 · ${seats.healthy} 合规 · ${seats.violated} 违规重置` : '暂无座位';
-      const recent = (seats.seats || []).slice(0, 3);
-      const key = JSON.stringify([recent, seats.total]);
-      if (displayedSeats === key) return;
-      displayedSeats = key;
-      field.seats.replaceChildren();
-      field.seats.hidden = !recent.length;
-      for (const seat of recent) {
-        const row = document.createElement('li');
-        const name = document.createElement('span');
-        name.className = 'cvpd-seat-name';
-        name.textContent = name.title = seat.name;
-        row.append(name);
-        for (const [label, generation, violated] of [
-          ['主链', seat.mainGeneration, seat.mainViolated],
-          ['预约链', seat.auxGeneration, seat.auxViolated],
-        ]) {
-          const chain = document.createElement('span');
-          chain.textContent = `${label} G${generation} · ${violated ? '上代违规' : '合规'}`;
-          chain.dataset.tone = violated ? 'warning' : 'normal';
-          row.append(chain);
-        }
-        field.seats.append(row);
-      }
-      if (seats.total > recent.length && recent.length) {
-        const row = document.createElement('li');
-        row.textContent = `另有 ${seats.total - recent.length} 席`;
-        field.seats.append(row);
-      }
-    }
+    function render({ writer, kits }) {
+      field.export.disabled = writer === 'loading';
+      field.import.disabled = field.confirm.disabled = writer !== 'primary';
 
-    function renderKits(kits) {
-      const policyTree = kits.find(kit => kit.id === 'policy_tree');
-      if (policyTree?.version) field.version.textContent = policyTree.version;
-      const otherKits = kits.filter(kit => kit.id !== 'policy_tree');
-      const key = JSON.stringify(otherKits.map(({ id, name, version, href }) => [id, name, version, href]));
+      const key = JSON.stringify(kits);
       if (displayedKits === key) return;
       displayedKits = key;
-      field.additionalKits.replaceChildren();
-      field.additionalKits.hidden = !otherKits.length;
-      for (const kit of otherKits) {
-        const card = document.createElement('a');
-        card.className = 'cvpd-extension-kit';
-        card.href = kit.href;
-        const name = document.createElement('strong');
-        name.textContent = kit.name;
-        const version = document.createElement('span');
-        version.className = 'cvpd-mono';
-        version.textContent = kit.version;
-        card.append(name, version);
-        field.additionalKits.append(card);
-      }
-    }
-
-    function render({ summary, writer, storageBytes, kits = [] }) {
-      const nightly = summary?.nightlyStatus || (summary?.needsNightlyConfirm ? 'pending' : 'none');
-      field.nightly.textContent = summary ? nightlyLabels[nightly] : '—';
-      field.nightly.dataset.tone = summary && nightly === 'pending' ? 'warning' : 'normal';
-      field.allowance.textContent = summary ? summary.dailyAllowanceLeft + ' / 1' : '—';
-      field.nodes.textContent = summary?.activeNodesCount ?? '—';
-      field.round.textContent = summary ? summary.maxMaintainedRound + ' 天' : '—';
-      field.storage.textContent = formatStorage(storageBytes);
-      field.storage.title = storageBytes == null ? '' : storageBytes + ' B';
-      field.export.disabled = writer === 'loading' || !summary;
-      field.import.disabled = field.confirm.disabled = writer !== 'primary' || !summary;
-      renderSeats(summary?.seatsSummary);
-      renderKits(kits);
+      const links = kits.map(({ name, href }) => {
+        const link = document.createElement('a');
+        link.className = 'cvpd-kit';
+        link.href = href;
+        link.textContent = name;
+        return link;
+      });
+      field.kits.replaceChildren(...links);
     }
 
     function showImportReview({ message, details = [] }) {
